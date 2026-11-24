@@ -54,7 +54,11 @@ A korhatár mentve, 2026. november 7., 01:00. Az eredmény: 4+ 172 országban, B
 
 Az App Availability oldal, 2026. november 7., 01:14: 175 ország, mind Available on App Release. A Pre-Orders gomb megnyomás nélkül marad. A Pricing oldalon a terjesztés Public, a Remove App From Sale linket nem szabad megnyomni.
 
-Az App Privacy összesítő, 2026. november 7., 01:26: a címke Data Not Collected, külön követéskérdés ezen a lapon nincs. A Privacy Policy URL angolul be van írva, a User Privacy Choices URL üres. A kék Publish még hátra van. A build feltöltése a Publish után jön. Az Add for Review csak a feldolgozott build, a képernyőképek és a review-adatok után.
+Az App Privacy összesítő, 2026. november 7., 01:26: a címke Data Not Collected. A követés külön kérdése ezen a lapon nincs. A Publish gomb ezt a címkét teszi közzé.
+
+A négy iPhone-kép fent van a Media Manager kötelező sorában, 1206×2622. Az App Review Information kitöltve, a Notes angol, a kiadás Automatically release this version. 2026. november 7., 02:39: a verzióoldalon a Build 1, verzió 1.0.0, az App Icon a buildből látszik. A Game Center pipa üres. 02:40-kor az Add for Review a Content Rights hiányát jelzi. Az App Information oldalon a válasz Nem lett, utána a beküldés lefutott. 2026. november 7., 02:43: az állapot Waiting for Review. A kiadás automatikus, jóváhagyás után külön gomb nélkül jelenik meg. Az Apple ID `6831814667`.
+
+Az Organizer 2026. november 7., 02:14-kor jelezte: TreeCalc 1.0.0 (1) uploaded. Az Export nem kell, a Done zárja az ablakot. Ugyanaz az archive másodszor nem megy fel. Belső TestFlight-teszt nincs: csoport, tesztelő és a telefonos TestFlight app nem kell. A build sora a TestFlight fülön csak a feldolgozás miatt jelenik meg. Az Add for Review a Ready to Submit állapot, a képernyőképek és a review-adatok után jön.
 
 ## 1. App ID a fejlesztői portálon
 
@@ -202,4 +206,19 @@ https://lkovari.github.io/KLHome/assets/bigfiles/treecalc-ios-privacy-policy.htm
 
 A magyar lokalizáció a verzióoldal tetején, a nyelv plusz gombjával jön létre: Hungarian. Az elsődleges nyelv English (U.S.) marad.
 
-A build feltöltése, a tanúsítvány és az Organizer külön menet, azt akkor írjuk ide, amikor az 1–4. pont megvan.
+## 5. Build és feltöltés
+
+A csomag a Macen készül, az Xcode Organizer tölti fel. A Connect böngészőjébe ipa-t húzni nem kell. Expo és EAS nincs.
+
+1. Nyisd meg a `TreeCalc-ios/TreeCalc.xcodeproj` fájlt.
+2. A scheme **TreeCalc**. A `TreeCalcTests` és a `TreeCalcUITests` nem kerül archive-ba.
+3. Az ablak tetején, a lejátszás gomb mellett a céleszköz **Any iOS Device (arm64)**. Konkrét iPhone vagy szimulátor kiválasztva az Archive szürke, vagy fejlesztői tanúsítványt kap.
+4. A TreeCalc target, Signing & Capabilities: Automatically manage signing bekapcsolva, Team **LÁSZLÓ LAJOS KŐVÁRI**. Bundle Identifier: `com.lkovari.mobile.apps.treecalc`. General: Version `1.0.0`, Build `1`.
+5. **Product → Archive**. Ha az Xcode Cloud ablaka jön (Get Started / Remind Me Later / Don't Ask Again), **Don't Ask Again**.
+6. Megnyílik az Organizer, bal oldalon Archives. A sor: TreeCalc, verzió 1.0.0, build 1, csapat LÁSZLÓ LAJOS KŐVÁRI, architektúra arm64.
+7. Előbb a szürke **Validate App**. Az ajánlott beállítás, App Store Connect, majd a kék **Validate**. A Validate nem tölt fel. Piros aláírási hiba esetén az archive nem megy fel; új archive kell, Any iOS Device céllal.
+8. A feltöltés a kék **Distribute App**. **App Store Connect**, a szöveg: upload app to App Store Connect for testing and release. Jobb alul **Distribute**. A **TestFlight Internal Only** sort nem szabad választani: az a build később nem mehet ki az áruházba.
+9. A kulcskarika a Mac bejelentkezési jelszavát kéri, nem az Apple ID jelszavát. **Always Allow**.
+10. A vége: Upload completed, az Organizer Status oszlopa **Uploaded to Apple**. Ugyanazt az archive-ot mégegyszer ne oszd szét. Az 1-es build másodszor nem megy fel.
+
+A feldolgozás után a Connectben: TreeCalc → felül **TestFlight** → iOS Builds → 1.0.0, build 1. Üres oldal „Submit a build to start testing” szöveggel: a Distribute még nem futott le, vagy a feldolgozás tart. A kész állapot **Ready to Submit**. Az Add for Review csak ezután, a képernyőképekkel és a review-adatokkal együtt.

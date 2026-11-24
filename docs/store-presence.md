@@ -1,6 +1,6 @@
 # TreeCalc — App Store jelenlét, 1.0.0
 
-A beilleszthető áruházi szövegek és a kiadáshoz kitöltendő App Store Connect válaszok. Verzió `1.0.0`, build `1`, 2026. november 6. Az alkalmazás iPhone-on és iPaden fut, iOS 17.0-tól. Angol és magyar a készülék nyelvét követi.
+A beilleszthető áruházi szövegek és a kiadáshoz kitöltendő App Store Connect válaszok. Verzió `1.0.0`, build `1`, 2026. november 6. Az alkalmazás iPhone-ra készül, iOS 17.0-tól. iPad nem cél. Angol és magyar a készülék nyelvét követi.
 
 A Connect angol felülete a mérvadó. A zárójelben a mező neve áll.
 
@@ -16,7 +16,7 @@ A Connect angol felülete a mérvadó. A zárójelben a mező neve áll.
 | Verzió | 1.0.0 |
 | Build | 1 |
 | Minimum rendszer | iOS 17.0 |
-| Készülék | iPhone és iPad |
+| Készülék | csak iPhone |
 | Csapat | `2885GLR3V7` |
 | Elsődleges kategória | Utilities |
 | Másodlagos kategória | Education |
@@ -78,7 +78,7 @@ Type an expression and see the tree behind the result. Repeating decimals, numbe
 ```text
 TreeCalc is a calculator that shows the expression tree behind the result.
 
-Type an expression, press equals, and open the tree. The same calculation appears in postfix (Reverse Polish) notation. Play walks the tokens and highlights the matching branch. Tap a token to jump to that step. On iPhone, swipe between the calculator and the tree. On iPad, both stay on screen.
+Type an expression, press equals, and open the tree. The same calculation appears in postfix (Reverse Polish) notation. Play walks the tokens and highlights the matching branch. Tap a token to jump to that step. The tree button opens it, and a swipe also switches between the calculator and the tree. Touch and hold the result to copy it.
 
 Addition, subtraction, multiplication, division, and integer powers stay exact fractions. 1 ÷ 3 is 0.(3). 1 ÷ 6 is 0.1(6). 1 ÷ 7 is 0.(142857). 1 ÷ 8 is 0.125. Roots, trigonometry, and logarithms stay rounded, because they are not repeating rationals.
 
@@ -102,7 +102,7 @@ calculator,scientific,math,fraction,decimal,binary,hex,postfix,infix,algebra,rad
 ### What’s New, 1.0.0
 
 ```text
-First release of TreeCalc for iPhone and iPad.
+First release of TreeCalc for iPhone.
 
 - Expression tree and postfix playback for the calculation you just typed
 - Repeating decimals in parentheses, such as 0.(3) and 0.1(6)
@@ -159,7 +159,7 @@ Lásd a kifejezésfát
 ```text
 A TreeCalc olyan számológép, amely megmutatja az eredmény mögötti kifejezésfát.
 
-Írd be a kifejezést, nyomj egyenlőt, és nyisd meg a fát. Ugyanez a számítás postfix (fordított lengyel) jelölésben is ott van. A lejátszás végigmegy a tokeneken, és kiemeli a hozzájuk tartozó ágat. Egy tokenre koppintva oda ugorhatsz. iPhone-on húzással váltasz a számológép és a fa között. iPaden a kettő egyszerre látszik.
+Írd be a kifejezést, nyomj egyenlőt, és nyisd meg a fát. Ugyanez a számítás postfix (fordított lengyel) jelölésben is ott van. A lejátszás végigmegy a tokeneken, és kiemeli a hozzájuk tartozó ágat. Egy tokenre koppintva oda ugorhatsz. A fa gomb megnyitja, és húzással is váltasz a számológép és a fa között. Az eredményt hosszan nyomva kimásolhatod.
 
 Az összeadás, a kivonás, a szorzás, az osztás és az egész kitevő pontos tört marad. Az 1 ÷ 3 értéke 0.(3). Az 1 ÷ 6 értéke 0.1(6). Az 1 ÷ 7 értéke 0.(142857). Az 1 ÷ 8 értéke 0.125. A gyök, a szögfüggvény és a logaritmus kerekített marad, mert nem szakaszos racionális.
 
@@ -183,7 +183,7 @@ számológép,tört,tizedes,kettes,tizenhatos,postfix,infix,algebra,matematika,m
 ### What’s New, 1.0.0
 
 ```text
-A TreeCalc első kiadása iPhone-ra és iPadre.
+A TreeCalc első kiadása iPhone-ra.
 
 - Kifejezésfa és postfix lejátszás a begépelt számításhoz
 - Szakaszos tizedesek zárójelben, például 0.(3) és 0.1(6)
@@ -359,24 +359,22 @@ Előnézeti videó nem kell. Az ikont a Connect külön nem kéri: a build `AppI
 
 ### iPhone, kötelező
 
-A kötelező sor az iPhone 6,9 hüvelykes kijelző, 1320×2868, álló. Ha ez megvan, a kisebb iPhone-méreteket az Apple skálázza. A fájlok angol felülettel és angol képfeliarattal készültek, ezért az English (U.S.) sorba valók. A magyar lokalizáció ugyanezt a sort használhatja, amíg magyar feliratos készlet nincs.
+A Media Manager kötelező sora: **iPhone with Dynamic Island (medium display)**. Elfogadott álló méret: 1206×2622 vagy 1179×2556. A 1320×2868-as 6,9 hüvelykes kép ide érvénytelen, a feltöltő „File dimensions are invalid” hibát ad.
+
+A 6,9 hüvelykes eredetik megmaradtak a `docs/images/screenshots/` mappában. A kötelező sorba a belőlük készült 1206×2622-es másolat kerül, alfa nélkül, angol felülettel. A magyar lokalizáció ugyanezt a sort használhatja.
 
 Sorrend:
 
-1. `docs/images/screenshots/iphone-6.9-calculator.png` — Glossy keys, four number bases
-2. `docs/images/screenshots/iphone-6.9-expression-tree.png` — The expression, the tree, and the result
-3. `docs/images/screenshots/iphone-6.9-help.png` — Help for bases, decimals, and playback
-4. `docs/images/screenshots/iphone-6.9-about.png` — About, privacy, and the earlier apps
+1. `docs/images/screenshots/iphone-medium/iphone-medium-calculator.png`
+2. `docs/images/screenshots/iphone-medium/iphone-medium-expression-tree.png`
+3. `docs/images/screenshots/iphone-medium/iphone-medium-help.png`
+4. `docs/images/screenshots/iphone-medium/iphone-medium-about.png`
 
-Az első kép a számológép. A nyitóképernyő, `docs/images/screenshots/iphone-6.9-splash.png`, ötödiknek tehető be. A termékoldal enélkül is teljes.
+Az első kép a számológép. A nyitóképernyőt (`iphone-6.9-splash.png`) ne töltsd fel. Az iPad fület hagyd üresen.
 
-A PNG-kben van alfa csatorna. Ha a feltöltő emiatt visszadobja a fájlt, lapítsd RGB-re, alfa nélkül, a 1320×2868 méretet tartva.
+### iPad
 
-### iPad, kötelező, még nincs kész
-
-A target iPadet is tartalmaz (`TARGETED_DEVICE_FAMILY` = iPhone és iPad), ezért a 13 hüvelykes iPad sor nélkül a verzió nem küldhető be. Elfogadott álló méret: 2064×2752 vagy 2048×2732. Legalább egy kép kell, legfeljebb tíz. A repóban iPad méretű kép még nincs.
-
-A képen a számológép és a kifejezésfa egyszerre látszódjon, mert iPaden ez a képernyő. A súgó és a névjegy mehet a további helyekre. Angol felirat, ugyanazzal a lila háttérrel, mint az iPhone-sor.
+Nem kell. A target csak iPhone (`TARGETED_DEVICE_FAMILY` = 1), ezért a Connect iPad képet nem kér.
 
 ## App Review Information
 
@@ -395,7 +393,7 @@ Notes:
 ```text
 TreeCalc is a calculator. There is no account and no sign-in.
 
-On iPhone, swipe horizontally between the calculator and the expression tree. The tree screen also has a back button. On iPad, the calculator and the tree stay on screen together.
+The tree button at the top left of the calculator opens the expression tree; the back button returns. A horizontal swipe also switches between them.
 
 Press Tst, then =, to load a nested sample and open the tree. Press 2, 8, 10, or 16 to rewrite the current value in that base. 1 ÷ 3 = shows 0.(3).
 
@@ -436,8 +434,7 @@ A verzió oldalon az Add for Review, majd a Submit for Review küldi el. A piszk
 - [ ] Korhatár mentve, eredmény 4+. Kids kategória nincs
 - [ ] Ár: Free. Elérhetőség beállítva. Pre-order ki
 - [ ] App Privacy publikálva: Data Not Collected, követés nincs
-- [ ] iPhone 6,9 hüvelykes képek, az első a számológép
-- [ ] iPad 13 hüvelykes kép, a számológép és a fa együtt
+- [ ] iPhone Dynamic Island medium képek, 1206×2622, az első a számológép
 - [ ] Build 1.0.0 (1) kiválasztva
 - [ ] Review kapcsolattartó, telefonszám és a fenti jegyzet
 - [ ] Kiadás: automatikus, vagy kézi, ha előbb meg akarod nézni az oldalt
