@@ -112,3 +112,14 @@ Results that were wrong or easy to misread.
 - Factorial and bitwise operations no longer treat a nearby non-integer as a whole number. `2.0000000004!` is an invalid factorial.
 - Help states the 64-bit limit and that tangent is undefined at 90 degrees.
 - Covered by `testCalculationCorrections`, and by the updated power, display, and overflow tests.
+
+### 2026-11-28, conversion and stack
+
+The evaluated expression can be watched twice: once as it becomes postfix, and once as the tree consumes that postfix.
+
+- A third station, Infix to Postfix, sits between the calculator and the expression tree. Drag left for the next station and drag right for the previous one. The dots under the title jump to a station. The tree button still opens the expression tree, and Back returns to the calculator.
+- The conversion screen shows the incoming formula, the growing output, and the operator stack. Play walks every move about every 0.7 seconds. Step by step advances one move per tap. For `9 + 7 × 6` the walk is eight moves and ends at `9, 7, 6, ×, +`. The current token is highlighted. A precedence subscript appears only on the comparison of `+` and `×`, and when `×` lands on the stack. Parentheses never reach the output.
+- The expression tree has a stack column. The top plate is the top of the stack. On the multiply step of `9 + 7 × 6` the plates are `9` and `42 · top`. The operation sentence still reads `7 × 6, result × = 42`. The operator sign stays in the circle, and the result stays beside it.
+- Help adds Conversion and Shunting-yard. The shunting-yard card explains Dijkstra's algorithm, why the written formula and the tree need different orders, and the same precedence table the keypad already uses. Switching screens, Equals and the tree, Expression tree playback, and Infix to Postfix describe the three stations and the stack.
+- Changing the numerical system rewrites the numbers in the expression and in the postfix. `10 + 10` becomes `A + A` in hexadecimal, and the conversion moves stay the same.
+- Covered by `YardStepsTests`, by the plate check in `testMixedPrecedencePushesThenCombinesRightFirst`, and by `testConversionPlaybackAndStack`.

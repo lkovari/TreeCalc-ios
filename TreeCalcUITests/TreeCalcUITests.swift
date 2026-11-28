@@ -103,8 +103,8 @@ final class TreeCalcUITests: XCTestCase {
         app.buttons["key.digit6"].tap()
         app.buttons["key.equals"].tap()
         XCTAssertTrue(display.label.contains("51"))
-        let start = display.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
-        let end = display.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5))
+        let start = display.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5))
+        let end = display.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
         start.press(forDuration: 0.1, thenDragTo: end)
         XCTAssertTrue(app.buttons["tree.playback"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["postfix.0"].waitForExistence(timeout: 3))
@@ -151,5 +151,34 @@ final class TreeCalcUITests: XCTestCase {
         XCTAssertFalse(app.buttons["postfix.3"].isSelected)
         XCTAssertTrue(play.label == "Play" || play.label == "Lejátszás")
         XCTAssertFalse(app.buttons["tree.playback.stop"].exists)
+    }
+
+    func testConversionPlaybackAndStack() {
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["key.digit9"].tap()
+        app.buttons["key.add"].tap()
+        app.buttons["key.digit7"].tap()
+        app.buttons["key.mul"].tap()
+        app.buttons["key.digit6"].tap()
+        app.buttons["key.equals"].tap()
+        let yard = app.buttons["station.yard"]
+        XCTAssertTrue(yard.waitForExistence(timeout: 3))
+        yard.tap()
+        let output = app.descendants(matching: .any)["yard.output"]
+        XCTAssertTrue(output.waitForExistence(timeout: 3))
+        XCTAssertTrue(output.label == "empty" || output.label == "üres")
+        let step = app.switches["yard.step"]
+        XCTAssertTrue(step.waitForExistence(timeout: 3))
+        step.tap()
+        let play = app.buttons["yard.playback"]
+        play.tap()
+        XCTAssertTrue(output.label.contains("9"))
+        app.buttons["station.tree"].tap()
+        XCTAssertTrue(app.buttons["postfix.3"].waitForExistence(timeout: 3))
+        app.buttons["postfix.3"].tap()
+        let top = app.descendants(matching: .any)["stack.top"]
+        XCTAssertTrue(top.waitForExistence(timeout: 3))
+        XCTAssertTrue(top.label.contains("42"))
     }
 }

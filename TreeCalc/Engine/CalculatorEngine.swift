@@ -34,7 +34,8 @@ final class CalculatorEngine {
             memorySet: memorySet,
             afterEquals: afterEquals,
             angleMode: angleMode,
-            expressionSpans: publishedSpans(tokenCount: tokens.count)
+            expressionSpans: publishedSpans(tokenCount: tokens.count),
+            yardSteps: lastTree == nil ? [] : InfixToPostfix.steps(savedInfix)
         )
     }
 
@@ -48,6 +49,7 @@ final class CalculatorEngine {
         base = newBase
         infix = infix.map { convertToken($0, from: previous, to: newBase) }
         savedInfix = savedInfix.map { convertToken($0, from: previous, to: newBase) }
+        lastPostfix = lastPostfix.map { convertToken($0, from: previous, to: newBase) }
         if afterEquals {
             lastExpressionText = formatExpression(savedInfix, "")
         }

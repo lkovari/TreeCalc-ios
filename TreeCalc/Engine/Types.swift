@@ -191,4 +191,5 @@ struct EvaluationResult: Equatable {
     var afterEquals: Bool
     var angleMode: AngleMode
     var expressionSpans: [ClosedRange<Int>] = []
+    var yardSteps: [YardStep] = []
 }

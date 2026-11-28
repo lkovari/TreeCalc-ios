@@ -15,6 +15,9 @@ final class EvaluationTraceTests: XCTestCase {
         assertPush(steps[2], "6", ["9", "7", "6"])
         assertBinary(steps[3], .mul, left: "7", right: "6", result: "× = 42", stack: ["9", "× = 42"])
         assertBinary(steps[4], .add, left: "9", right: "× = 42", result: "+ = 51", stack: ["+ = 51"])
+        let plates = tree.evaluationPlates(base: .decimal, angleMode: .degrees)
+        XCTAssertEqual(plates[3], ["9", "42"])
+        XCTAssertEqual(plates[4], ["51"])
         XCTAssertEqual(
             traceSentence(steps[4].action, hungarian: false),
             "9 + (× = 42), result + = 51"

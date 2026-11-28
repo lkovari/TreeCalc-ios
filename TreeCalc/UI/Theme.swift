@@ -157,6 +157,7 @@ struct PastelBackdrop: View {
 struct TreeCalcMark: View {
     var caption: String = ""
     var captionColor: Color = Pastel.ink
+    var captionUnderlined = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -166,7 +167,8 @@ struct TreeCalcMark: View {
             if !caption.isEmpty {
                 Text(caption)
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(captionColor)
+                    .foregroundStyle(captionUnderlined ? CalcColor.magenta : captionColor)
+                    .underline(captionUnderlined)
             }
         }
         .accessibilityElement(children: .combine)

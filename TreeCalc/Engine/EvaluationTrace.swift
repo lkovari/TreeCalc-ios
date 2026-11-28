@@ -81,4 +81,42 @@ extension ExpressionNode {
         }
         return steps
     }
+
+    func evaluationPlates(base: NumericBase, angleMode: AngleMode) -> [[String]] {
+        var stack: [ExpressionNode] = []
+        var plates: [[String]] = []
+        for node in postOrderNodes() {
+            switch node {
+            case .value:
+                stack.append(node)
+            case .unary:
+                if !stack.isEmpty {
+                    stack.removeLast()
+                }
+                stack.append(node)
+            case .binary:
+                if !stack.isEmpty {
+                    stack.removeLast()
+                }
+                if !stack.isEmpty {
+                    stack.removeLast()
+                }
+                stack.append(node)
+            }
+            plates.append(stack.map { $0.valueText(base: base, angleMode: angleMode) })
+        }
+        return plates
+    }
+
+    func valueText(base: NumericBase, angleMode: AngleMode = .degrees) -> String {
+        switch self {
+        case .value(_, let raw):
+            return raw
+        case .unary, .binary:
+            guard let value = try? evaluate(angleMode: angleMode, base: base) else {
+                return operatorKind?.treeLabel ?? ""
+            }
+            return DecimalDisplay.present(value: value, base: base, fraction: exactFraction(base: base))
+        }
+    }
 }

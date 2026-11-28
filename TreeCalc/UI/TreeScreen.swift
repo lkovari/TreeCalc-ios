@@ -28,12 +28,26 @@ struct TreeScreen: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(chrome.ink)
             operations
-            Text(L10n.text("Expression tree", "Kifejezésfa"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(chrome.ink)
-            tree
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(L10n.text("Expression tree", "Kifejezésfa"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(chrome.ink)
+                    tree
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(L10n.text("Stack", "Verem"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(chrome.ink)
+                    valueStack
+                }
+                .frame(width: 112, alignment: .topLeading)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onChange(of: playback.index) { _, index in
             expandToward(index)
         }
@@ -248,6 +262,54 @@ struct TreeScreen: View {
         .modifier(WellChrome())
     }
 
+    private var valueStack: some View {
+        ScrollView {
+            if plates.isEmpty {
+                Text("—")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(chrome.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                VStack(spacing: 4) {
+                    ForEach(Array(plates.enumerated().reversed()), id: \.offset) { index, plate in
+                        let top = index == plates.count - 1
+                        let label = top
+                            ? "\(plate) · \(L10n.text("top", "tető"))"
+                            : plate
+                        Text(label)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(top ? chrome.selectedInk : chrome.ink)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.7)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 6)
+                            .background(
+                                top ? chrome.selectedFill : chrome.chipFill,
+                                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            )
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .strokeBorder(top ? chrome.selectedLine : chrome.chipLine, lineWidth: top ? 2 : 1)
+                            }
+                            .accessibilityIdentifier(top ? "stack.top" : "stack.\(index)")
+                            .accessibilityLabel(
+                                top
+                                    ? L10n.text("Stack top: \(plate)", "Verem teteje: \(plate)")
+                                    : L10n.text("Stack: \(plate)", "Verem: \(plate)")
+                            )
+                            .transition(reduceMotion ? .identity : .move(edge: .top).combined(with: .opacity))
+                    }
+                }
+            }
+        }
+        .padding(6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .modifier(WellChrome())
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: playback.index)
+        .accessibilityIdentifier("stack.column")
+    }
+
     private func playbackKey(
         title: String,
         enabled: Bool,
@@ -342,6 +404,13 @@ struct TreeScreen: View {
         return tree.evaluationSteps(base: state.base, angleMode: state.angleMode)
     }
 
+    private var plates: [String] {
+        guard let tree = state.tree, let index = playback.index else { return [] }
+        let frames = tree.evaluationPlates(base: state.base, angleMode: state.angleMode)
+        guard frames.indices.contains(index) else { return [] }
+        return frames[index]
+    }
+
     private var highlightedPath: String? {
         guard let tree = state.tree, let index = playback.index else { return nil }
         return tree.pathForPostOrderIndex(index)
@@ -377,7 +446,7 @@ struct TreeScreen: View {
     }
 }
 
-private struct PlaybackKeyStyle: ButtonStyle {
+struct PlaybackKeyStyle: ButtonStyle {
     @Environment(\.colorScheme) private var scheme
 
     func makeBody(configuration: Configuration) -> some View {
@@ -414,7 +483,7 @@ private struct PlaybackKeyStyle: ButtonStyle {
     }
 }
 
-private struct WellChrome: ViewModifier {
+struct WellChrome: ViewModifier {
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {

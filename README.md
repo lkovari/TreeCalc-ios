@@ -36,7 +36,7 @@ UI tests only:
 xcodebuild -project TreeCalc.xcodeproj -scheme TreeCalc -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:TreeCalcUITests test
 ```
 
-The destination is the iPhone 17 simulator. There are 42 test methods: 38 in `TreeCalcTests` and 4 in `TreeCalcUITests`.
+The destination is the iPhone 17 simulator. There are 51 test methods: 46 in `TreeCalcTests` and 5 in `TreeCalcUITests`.
 
 ### EngineTests
 
@@ -69,7 +69,7 @@ Boundaries that the main paths do not pin down.
 - `testAngleShiftAndBitwiseEdges` — changing Deg/Rad does not recompute the result already on screen, cosine of π and tangent of π/4, shifts of 0, 31, 32, and −1, a negative value shifted left, fractional and negative modulo, `0 mod 0`, bitwise rejection of `1.5` and `1.2`, and `not` of −1.
 - `testEvaluatorDisplayAndOperatorContract` — NaN and infinity formatting, trimmed and repeating literals, a value a few ulps from an integer counts as whole while `4 + 5e−10` does not, a failing root label with no value, a parenthesis left in postfix, sine leaving no exact fraction, `2^17` staying the exact fraction `131072`, division by zero on the tree, and the symbol, precedence, arity, and associativity of every operator.
 - `testPlaybackBoundaries` — Play with no tokens does nothing, a tick while stopped does nothing, step-by-step Play stops on the last step instead of wrapping, the tick on the last token ends a running walk, Pause keeps the current index, and selecting the selected token clears it.
-- `testPresentationRules` — result text size at 9, 10, 12, and 13 digits and at the 340 and 460 point widths, which keys use a dark label, the 25% and 78% gradient floors, the 48 point and 1.4 swipe rule, postfix numbers versus operator symbols, which tree row belongs to the highlighted branch, the base and angle captions, and the four About links.
+- `testPresentationRules` — result text size at 9, 10, 12, and 13 digits and at the 340 and 460 point widths, which keys use a dark label, the 25% and 78% gradient floors, the 48 point and 1.4 swipe rule, drag left advancing to the next station and drag right returning to the previous one, the wrap from the calculator back to the expression tree, postfix numbers versus operator symbols, which tree row belongs to the highlighted branch, the base and angle captions, and the four About links.
 - `testModelThemeAndMessages` — `CalculatorModel` follows the engine for `2+2` and a base change, the theme is read back from `themeMode` and an unknown value falls back to Auto, and every error has its English and Hungarian sentence.
 - `testReviewCrashesAndOverflow` — `2^63` is shown as `9223372036854775808` instead of crashing, `2^62` is still exact in hexadecimal, `10^10` in hexadecimal and switching `2^70` or a 20-digit decimal to another base report the overflow message and keep the base, and `9^99!` and `171!` are domain errors.
 - `testReviewScientificDisplayAndLongLiterals` — `170!` is `7.25741561531e306`, a non-integral value from 1e15 up and a value below 1e−9 use scientific notation, an exact integer such as `−1.5e15` prints in full, `10^16` stays exact, scientific, 20-digit, and 17-digit hexadecimal literals parse, `10^20` continues with `+1`, `exp(−30)` is not 0, and sine and tangent of 180° are exactly 0.
@@ -81,7 +81,7 @@ Boundaries that the main paths do not pin down.
 
 The stack trace behind the Operations list.
 
-- `testMixedPrecedencePushesThenCombinesRightFirst` — `9+7×6` pushes 9, 7, and 6, multiplies to `× = 42`, then adds to `+ = 51`, with the stack after every step, the English sentence `9 + (× = 42), result + = 51`, and the Hungarian `betesz 9`.
+- `testMixedPrecedencePushesThenCombinesRightFirst` — `9+7×6` pushes 9, 7, and 6, multiplies to `× = 42`, then adds to `+ = 51`, with the labelled stack after every step. The short plates beside the tree are `9`, `42` on the multiply step and `51` on the add. The English sentence is `9 + (× = 42), result + = 51`, and the Hungarian push is `betesz 9`.
 - `testUnaryPopsOneOperand` — `9 √` pops one operand and leaves `√ = 3` alone on the stack.
 - `testRightAssociativePowerKeepsTheBaseUnderTheInnerPower` — `2^3^2` keeps 2 on the stack while `3^2` becomes `^ = 9`, then finishes at `^ = 512`.
 
@@ -96,31 +96,51 @@ Which part of the expression line is highlighted for each postfix step.
 - `testEnginePublishesSpansOnlyAfterEquals` — the engine publishes spans after `=` and drops them once a new digit is typed, while the previous tree and postfix stay.
 - `testUnbalancedParenthesesProduceNoSpans` — an unclosed parenthesis produces no spans.
 
+### YardStepsTests
+
+The infix-to-postfix walk, one move at a time. The last output of every walk is the postfix the tree is built from.
+
+- `testNinePlusSevenTimesSixIsEightBeats` — `9 + 7 × 6` is eight moves: 9 to the output, `+` onto an empty stack, 7 to the output, the comparison that leaves `+` because 11 does not reach 12, `×` landing on top, 6 to the output, then the stack draining `×` and then `+`.
+- `testParenthesisWallIsNotCompared` — `+` above a left parenthesis is not compared with the operator outside the group.
+- `testPowerStaysStacked` — the second `^` in `2 ^ 3 ^ 2` stays above the first, so the output is `2, 3, 2, ^, ^`.
+- `testParenthesesNeverReachTheOutput` — `(1 + 2) × 3` ends as `1, 2, +, 3, ×`, and a lone `(1)` drops both parentheses.
+- `testUnbalancedParenthesesHaveNoSteps` — a missing parenthesis produces no moves, and `convert` still throws.
+- `testLastOutputMatchesConvert` — the finished output matches `convert` for mixed precedence, grouping, power, negation, and `or`/`and`.
+- `testPrecedenceOnlyOnCompareAndLanding` — a precedence number appears only while `+` is compared with `×`, and on the following beat when `×` lands.
+- `testEnginePublishesTheWalkAndRewritesNumbers` — `=` publishes the eight moves, and switching `10 + 10` to hexadecimal rewrites the formula and the postfix to `A + A` without changing the moves.
+
 ### TreeCalcUITests
 
 - `testAdditionHelpAndAbout` — `2+2` shows 4, the Expression tree playback Help topic opens and mentions Step by step, and About shows the original iOS link and the author.
-- `testBaseErrorAndExpressionTree` — `M+` shows the memory mark, decimal 10 becomes `A` in base 16, a horizontal drag opens the expression tree for `9+7×6`, Back returns to the keypad, and `1÷0` shows the division-by-zero message.
+- `testBaseErrorAndExpressionTree` — `M+` shows the memory mark, decimal 10 becomes `A` in base 16, a drag to the right from the calculator opens the expression tree for `9+7×6`, Back returns to the keypad, and `1÷0` shows the division-by-zero message.
 - `testHungarianLanguageAndTreeButton` — launched in Hungarian, the keys read `És` and `Fok`, the tree button is labelled `Kifejezésfa`, opens the tree after `2+3=`, and Back returns.
 - `testStepByStepPlayback` — after `9+7×6=` the tree opens with Play, turning on Step by step makes Play read Next and shows Stop, the first postfix chip and the first operation row are selected, Next selects the second chip, tapping a chip selects it, tapping it again clears it, and the button returns to Play without Stop.
+- `testConversionPlaybackAndStack` — after `9+7×6=` the conversion dot opens a screen whose output is empty, Step by step then Play writes `9`, and on the expression tree the `×` chip shows `42` on top of the stack.
 
 ## Architecture
 
 ```
 keypad → CalculatorModel → CalculatorEngine
+                              ├─ shunting-yard → conversion screen
                               ├─ ExpressionTree → display and tree screen
                               └─ Fraction classifier → decimal display
+conversion screen → yard playback ─┬─ incoming formula
+                                   ├─ output, the postfix as it grows
+                                   └─ operator stack
 tree screen → postfix playback ─┬─ expression line (ExpressionSpans)
                                  ├─ postfix chips
                                  ├─ Operations list (EvaluationTrace)
-                                 └─ expression tree
+                                 ├─ expression tree
+                                 └─ value stack
 ```
 
 - `TreeCalc/Engine` is pure Swift. Evaluation uses an exact `Int64` fraction for rational results and `Double` otherwise, plus integer bases and 12-digit half-up decimal text. From 1e15 up and below 1e−9 a non-integral decimal switches to 12 significant digits in scientific notation, such as `1e20`. An exact whole number that fits in 64 bits prints in full instead, so `2^63` is `9223372036854775808`.
 - A parallel fraction is kept only when the tree is rational: numbers, `+ − × ÷`, an integer power, a perfect root, sign, and parentheses. `classify` then chooses the display.
 - `TreeCalc/UI` is SwiftUI. `CalculatorModel` is `@Observable` and `@MainActor`.
-- `InfixToPostfix.sourceIndices` runs the same shunting-yard pass as the converter but returns the index of each infix token in postfix order. `expressionStepSpans` turns those indices into one character range of the expression text per postfix step, widened to the operands and to parentheses that enclose the step exactly. The engine publishes them as `EvaluationResult.expressionSpans` only after `=`, and only when there is one span per postfix token; otherwise the list is empty and the expression line has no highlight.
-- `ExpressionNode.evaluationSteps` replays the tree in post-order as a stack: each step is a push or an applied operator, with the operand labels, the result label, and the stack after the step. `traceSentence` writes that step in English or Hungarian for the Operations list.
-- The playback state (`TreeWalk`: playback position, the Step by step switch, and the collapsed nodes) lives in `TreeCalcRoot`, so it survives switching between the calculator and the tree. A new postfix resets the position and the collapsed nodes.
+- `InfixToPostfix` is Dijkstra's shunting-yard. `convert` and `steps` share one walk and the same `shouldPop` rule, so the last output of the conversion screen is the postfix the tree is built from. A left-associative operator pops the stack while the waiting precedence is greater than or equal to the incoming one. `^` and neg are right-associative, so they pop only while the waiting precedence is strictly greater. A left parenthesis is a wall: it is never compared and never written to the output. A missing parenthesis produces no steps and no tree. Precedence numbers are shown only on the comparison and on the beat when the incoming operator lands. The levels are 99 for `^`, neg, `√`, `1/`, square, cube, and factorial; 14 for `not`; 12 for `×`, `÷`, `mod`, `lsh`, and the scientific functions; 11 for `+` and binary minus; 7 for `and`; 6 for `xor`; 5 for `or`.
+- `InfixToPostfix.sourceIndices` runs the same pass but returns the index of each infix token in postfix order. `expressionStepSpans` turns those indices into one character range of the expression text per postfix step, widened to the operands and to parentheses that enclose the step exactly. The engine publishes them as `EvaluationResult.expressionSpans` only after `=`, and only when there is one span per postfix token; otherwise the list is empty and the expression line has no highlight.
+- `ExpressionNode.evaluationSteps` replays the tree in post-order as a stack: each step is a push or an applied operator, with the operand labels, the result label, and the labelled stack after the step. `evaluationPlates` is the same replay with the short value on each plate, such as `42` rather than `× = 42`. `traceSentence` writes the step in English or Hungarian for the Operations list.
+- The playback state lives in `TreeCalcRoot`. `TreeWalk` keeps the tree position, the Step by step switch, and the collapsed nodes. `YardWalk` keeps the conversion position and its own switch. Switching stations does not clear either walk. A new postfix resets both.
 - English and Hungarian follow the device language. The bundle declares both in `CFBundleLocalizations` and in `en.lproj` and `hu.lproj`, otherwise iOS runs the app in English on a Hungarian device. `L10n` reads `Bundle.main.preferredLocalizations`. There is no in-app language picker. The decimal separator is always `.`.
 - Theme Auto, Light, and Dark is stored in `UserDefaults`. Auto follows the system.
 
@@ -136,13 +156,14 @@ tree screen → postfix playback ─┬─ expression line (ExpressionSpans)
 - `+/−` after `=` negates the result, the tree, the postfix, and the expression together.
 - Degree arguments reduce by full turns before sine, cosine, and tangent. A result within 1e−15 of zero is 0, so `sin 180°` is 0. Tangent at 90 degrees, and at π/2, is a domain error. A non-finite result, such as `10^200` squared, is overflow.
 - The result shrinks and wraps to fit the display. Touch and hold it to copy.
-- iPhone is portrait only. The tree button at the top left of the calculator opens the expression tree, and `<` returns. A horizontal drag longer than 48 pt and longer than 1.4 times the vertical movement also switches between the calculator and the tree.
+- iPhone is portrait only. Three stations follow one another: the calculator, the infix-to-postfix conversion, and the expression tree. Drag left for the next station and drag right for the previous one, when the drag is longer than 48 pt and longer than 1.4 times the vertical movement. From the tree the next station is the calculator, and from the calculator the previous station is the tree. The three dots under the title jump straight to a station. The tree button at the top left of the calculator still opens the expression tree, and Back on the tree or the conversion returns to the calculator.
 - Keys are glossy, following `buttonAddGradientEffect` in Calculator-ios. Corners are 8 pt. The border is 1.5 pt in hue 0.611, saturation 0.327, brightness 0.394. In light mode the fill runs from the key color at the top to 25% of that brightness at the bottom: the 2012 call `colorStartColorForGradientColor:percent:75 flavour:NO` subtracts 75% of the brightness. There is no extra inner stroke. The shadow is gray, offset 3 pt down and to the right, with a 3 pt blur, the same as the 2012 layer. Dark mode keeps a shallower shine, down to 78% brightness, because those fills already read as raised. Pressing darkens the key. Operator and equals labels are dark on the light gray keys so they stay readable.
 - Parentheses share the green function color. Bitwise keys and the base switcher are a separate blue group, because the 2012 app did not have them. The selected base has a stronger border.
-- The tree screen shows one evaluated expression in four places, top to bottom: the expression line, the postfix chips, the Operations list, and the expression tree. The current step is highlighted in all four. On the expression line that is a number, or an operation with its operands and its own parentheses. The line wraps, so the part that scrolls off the calculator display is visible. The Operations list has one short sentence per step, such as `9 + (× = 42), result + = 51`; tapping a row selects that step. The tree draws guide lines between parent and child nodes, and selecting a step expands its ancestors.
-- Playback walks the existing tokens and does not evaluate again. With Step by step off, Play starts at the first token, or continues from the selected one, and moves every 700 ms; the button reads Pause while it runs, Pause holds the current step, and after the last token the walk stops, so the next Play starts over. With Step by step on, Play shows the first step and becomes Next; each Next moves one step, and on the last step Next is disabled instead of wrapping. Stop appears in step mode while a step is selected and clears the highlight. Turning Step by step on pauses a running walk. With Reduce Motion the switch is held on.
-- Tapping a postfix chip or an operation row jumps to that step and stops a running walk. Tapping the selected chip again clears it.
-- Help has a new Infix to Postfix topic. It explains how the keypad builds tokens, how the operator stack decides what is written out, the precedence levels and associativity, worked examples such as `2 ^ 3 ^ 2` and `−5 ^ 2`, and how the tree is built from the postfix list. The Switching screens, Numerical systems, Converting numerical systems, Equals and the tree, and Repeating decimals topics are shorter. The Postfix playback topic is now Expression tree playback and describes the four views and both playback modes. The Help copyright line uses the Hungarian name order in Hungarian.
+- The conversion screen plays the shunting-yard of the expression just evaluated. From top to bottom it shows the incoming formula, the output, and the operator stack. The output is the postfix as it grows, and it is the input of the expression tree. Before Play the output and the stack read empty, and the sentence is an em dash. One step is one move. For `9 + 7 × 6` the eight moves end at `9, 7, 6, ×, +`. The current incoming token is highlighted. A precedence number, drawn as a subscript, appears only while two operators are compared and on the beat when the incoming operator lands. Parentheses are walls and never reach the output. The tree does not grow on this screen. With no successful `=`, the screen asks you to evaluate an expression and Play is disabled.
+- The tree screen shows one evaluated expression in five places, top to bottom: the expression line, the postfix chips, the Operations list, the expression tree, and the value stack beside the tree. The current step is highlighted in the expression, the chips, the operations, and the tree. On the expression line that is a number, or an operation with its operands and its own parentheses. The line wraps, so the part that scrolls off the calculator display is visible. The Operations list has one short sentence per step, such as `9 + (× = 42), result + = 51`; tapping a row selects that step. The tree draws guide lines between parent and child nodes. A circle keeps the operator sign, and the result stays beside the circle. Selecting a step expands its ancestors. The stack column shows the values still waiting. The top plate is the top of the stack and is marked, for example `42 · top`. A number step puts that value on top. An operator step replaces the plates it uses with the short result, so the multiply step of `9 + 7 × 6` leaves `9` and `42`.
+- Playback walks moves that are already known and does not evaluate again. On the tree those moves are the postfix tokens. On the conversion screen they are the shunting-yard beats. With Step by step off, Play starts at the first move, or continues from the selected one, and moves every 700 ms; the button reads Pause while it runs, Pause holds the current step, and after the last move the walk stops, so the next Play starts over. With Step by step on, Play shows the first step and becomes Next; each Next moves one step, and on the last step Next is disabled instead of wrapping. Stop appears in step mode while a step is selected and clears the highlight. Turning Step by step on pauses a running walk. With Reduce Motion the switch is held on, and the plates change in place instead of sliding. A new output token fades in, and a stack plate slides down from the top, unless Reduce Motion is on.
+- Tapping a postfix chip or an operation row jumps to that step and stops a running walk. Tapping the selected chip again clears it. The two walks are independent, so leaving the conversion screen does not reset the tree, and the other way around. A new `=`, a base change, or `+/−` on a finished result clears both walks.
+- Help explains the conversion screen and the shunting-yard. The shunting-yard card names Edsger Dijkstra's algorithm, the railroad-yard picture, and why TreeCalc uses it: the keypad keeps written order, while the tree and the value stack need the operator after its operands and no parentheses. Precedence is decided in that one pass and is not consulted again. The card uses the same precedence table as Infix to Postfix, and it walks `9 + 7 × 6` one move at a time. Switching screens, Equals and the tree, and Expression tree playback describe the three stations, the conversion between the calculator and the tree, and the stack column. The Infix to Postfix card keeps the typing rules and points at the conversion screen. The Help copyright line uses the Hungarian name order in Hungarian.
 - There is no paper-tape history and no live tree while typing.
 
 ## Old iOS drawing bugs that are not carried over
