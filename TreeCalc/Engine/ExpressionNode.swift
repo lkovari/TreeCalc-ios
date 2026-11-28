@@ -5,16 +5,29 @@ indirect enum ExpressionNode: Equatable {
     case unary(OperatorKind, ExpressionNode)
     case binary(OperatorKind, ExpressionNode, ExpressionNode)
 
-    func evaluate(angleMode: AngleMode = .degrees) throws -> Double {
+    func evaluate(angleMode: AngleMode = .degrees, base: NumericBase = .decimal) throws -> Double {
         switch self {
         case .value(let value, _):
             return value
         case .unary(let kind, let operand):
-            return try Operations.executeUnary(try operand.evaluate(angleMode: angleMode), kind, angleMode: angleMode)
+            return try Operations.executeUnary(
+                try operand.evaluate(angleMode: angleMode, base: base),
+                kind,
+                angleMode: angleMode
+            )
         case .binary(let kind, let left, let right):
+            if kind == .pow, let powered = try realPower(left, right, base: base) {
+                return powered
+            }
+            if kind == .mod,
+               let lhs = left.exactFraction(base: base),
+               let rhs = right.exactFraction(base: base),
+               let remainder = lhs.remainder(dividingBy: rhs) {
+                return Double(remainder.num) / Double(remainder.den)
+            }
             return try Operations.executeBinary(
-                try left.evaluate(angleMode: angleMode),
-                try right.evaluate(angleMode: angleMode),
+                try left.evaluate(angleMode: angleMode, base: base),
+                try right.evaluate(angleMode: angleMode, base: base),
                 kind
             )
         }
@@ -65,7 +78,7 @@ indirect enum ExpressionNode: Equatable {
             return raw
         case .unary, .binary:
             let symbol = operatorKind?.treeLabel ?? ""
-            guard let value = try? evaluate(angleMode: angleMode) else {
+            guard let value = try? evaluate(angleMode: angleMode, base: base) else {
                 return symbol
             }
             let text = DecimalDisplay.present(value: value, base: base, fraction: exactFraction(base: base))
@@ -117,13 +130,49 @@ indirect enum ExpressionNode: Equatable {
                 return lhs.multiplied(rhs)
             case .div:
                 return lhs.divided(rhs)
+            case .mod:
+                return lhs.remainder(dividingBy: rhs)
             case .pow:
-                guard rhs.den == 1, rhs.num >= -12, rhs.num <= 16 else { return nil }
-                return lhs.raised(to: rhs.num)
+                if rhs.den == 1 {
+                    return lhs.raised(to: rhs.num)
+                }
+                if lhs.num < 0 && rhs.den % 2 == 0 {
+                    return nil
+                }
+                guard let rooted = lhs.integerRoot(rhs.den) else { return nil }
+                return rooted.raised(to: rhs.num)
             default:
                 return nil
             }
         }
+    }
+
+    private func realPower(_ left: ExpressionNode, _ right: ExpressionNode, base: NumericBase) throws -> Double? {
+        guard let exponent = right.exactFraction(base: base),
+              let value = left.exactFraction(base: base) else { return nil }
+        if exponent.den == 1 {
+            guard let powered = value.raised(to: exponent.num) else { return nil }
+            return Double(powered.num) / Double(powered.den)
+        }
+        if value.num < 0 && exponent.den % 2 == 0 {
+            throw CalculatorException(kind: .domain)
+        }
+        if let rooted = value.integerRoot(exponent.den), let powered = rooted.raised(to: exponent.num) {
+            return Double(powered.num) / Double(powered.den)
+        }
+        if value.num < 0 {
+            if value.num == Int64.min { return nil }
+            let magnitude = Double(-value.num) / Double(value.den)
+            let power = Foundation.pow(magnitude, Double(exponent.num) / Double(exponent.den))
+            if power.isNaN || power.isInfinite {
+                throw CalculatorException(kind: .domain)
+            }
+            if exponent.num % 2 == 0 {
+                return power
+            }
+            return -power
+        }
+        return nil
     }
 
     private func collectPostOrder(_ out: inout [ExpressionNode]) {

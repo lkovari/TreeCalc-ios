@@ -100,6 +100,23 @@ struct Fraction: Equatable {
         return Fraction.reduced(top, bottom)
     }
 
+    func remainder(dividingBy other: Fraction) -> Fraction? {
+        if other.num == 0 { return nil }
+        guard let quotient = divided(other) else { return nil }
+        let truncated = quotient.num / quotient.den
+        guard let whole = Fraction.reduced(truncated, 1),
+              let product = other.multiplied(whole) else { return nil }
+        return subtracted(product)
+    }
+
+    func integerRoot(_ degree: Int64) -> Fraction? {
+        if degree <= 0 { return nil }
+        if degree == 1 { return Fraction.reduced(num, den) }
+        if num < 0 && degree % 2 == 0 { return nil }
+        guard let numRoot = nthRoot(num, degree), let denRoot = nthRoot(den, degree) else { return nil }
+        return Fraction.reduced(numRoot, denRoot)
+    }
+
     func raised(to exponent: Int64) -> Fraction? {
         if exponent < 0 {
             if exponent == Int64.min { return nil }
@@ -109,11 +126,28 @@ struct Fraction: Equatable {
         if exponent == 0 {
             return Fraction.reduced(1, 1)
         }
-        if exponent > 16 { return nil }
+        if num == 0 {
+            return Fraction.reduced(0, 1)
+        }
+        if den == 1 && (num == 1 || num == -1) {
+            if num == 1 || exponent % 2 == 0 {
+                return Fraction.reduced(1, 1)
+            }
+            return Fraction.reduced(-1, 1)
+        }
         var result = Fraction(num: 1, den: 1)
-        for _ in 0..<exponent {
-            guard let next = result.multiplied(self) else { return nil }
-            result = next
+        var factor = self
+        var exp = exponent
+        while exp > 0 {
+            if exp & 1 == 1 {
+                guard let next = result.multiplied(factor) else { return nil }
+                result = next
+            }
+            exp >>= 1
+            if exp > 0 {
+                guard let squared = factor.multiplied(factor) else { return nil }
+                factor = squared
+            }
         }
         return result
     }
@@ -280,6 +314,54 @@ private func mul(_ a: Int64, _ b: Int64) -> Int64? {
     let product = a.multipliedReportingOverflow(by: b)
     if product.overflow { return nil }
     return product.partialValue
+}
+
+private func nthRoot(_ value: Int64, _ degree: Int64) -> Int64? {
+    if degree <= 0 { return nil }
+    if value < 0 {
+        if degree % 2 == 0 || value == Int64.min { return nil }
+        guard let positive = nthRoot(-value, degree) else { return nil }
+        return positive == 0 ? 0 : -positive
+    }
+    if degree == 1 || value == 0 || value == 1 { return value }
+    var low: Int64 = 1
+    var high = value
+    while low <= high {
+        let mid = low + (high - low) / 2
+        guard let power = intPow(mid, degree) else {
+            high = mid - 1
+            continue
+        }
+        if power == value { return mid }
+        if power < value {
+            low = mid + 1
+        } else {
+            high = mid - 1
+        }
+    }
+    return nil
+}
+
+private func intPow(_ base: Int64, _ exponent: Int64) -> Int64? {
+    if exponent < 0 { return nil }
+    if exponent == 0 { return 1 }
+    var result: Int64 = 1
+    var factor = base
+    var exp = exponent
+    while exp > 0 {
+        if exp & 1 == 1 {
+            let product = result.multipliedReportingOverflow(by: factor)
+            if product.overflow { return nil }
+            result = product.partialValue
+        }
+        exp >>= 1
+        if exp > 0 {
+            let squared = factor.multipliedReportingOverflow(by: factor)
+            if squared.overflow { return nil }
+            factor = squared.partialValue
+        }
+    }
+    return result
 }
 
 private func add(_ a: Int64, _ b: Int64) -> Int64? {

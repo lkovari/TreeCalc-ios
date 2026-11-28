@@ -101,11 +101,11 @@ final class EdgeCaseTests: XCTestCase {
         XCTAssertEqual(show("0^0"), "1")
         XCTAssertEqual(try XCTUnwrap(treeOf("0^0")).exactFraction(base: .decimal), Fraction.reduced(1, 1))
         XCTAssertEqual(show("4^0.5"), "2")
-        XCTAssertNil(try XCTUnwrap(treeOf("4^0.5")).exactFraction(base: .decimal))
+        XCTAssertEqual(try XCTUnwrap(treeOf("4^0.5")).exactFraction(base: .decimal), Fraction.reduced(2, 1))
         XCTAssertEqual(show("2^16"), "65536")
         XCTAssertEqual(try XCTUnwrap(treeOf("2^16")).exactFraction(base: .decimal), Fraction.reduced(65536, 1))
         XCTAssertEqual(show("2^17"), "131072")
-        XCTAssertNil(try XCTUnwrap(treeOf("2^17")).exactFraction(base: .decimal))
+        XCTAssertEqual(try XCTUnwrap(treeOf("2^17")).exactFraction(base: .decimal), Fraction.reduced(131072, 1))
         let negativeTwelve = evaluated { engine in
             engine.press(.digit2)
             engine.press(.pow)
@@ -120,9 +120,8 @@ final class EdgeCaseTests: XCTestCase {
             engine.press(.negate)
             pressAll(engine, "13")
         }
-        XCTAssertNil(negativeThirteen.tree?.exactFraction(base: .decimal))
-        XCTAssertFalse(negativeThirteen.display.contains("("))
-        XCTAssertEqual(try NumericText.parse(negativeThirteen.display, base: .decimal), pow(2, -13), accuracy: 1e-12)
+        XCTAssertEqual(negativeThirteen.display, "0.0001220703125")
+        XCTAssertEqual(negativeThirteen.tree?.exactFraction(base: .decimal), Fraction.reduced(1, 8192))
         let inverse = evaluated { engine in
             engine.press(.digit2)
             engine.press(.pow)
@@ -167,10 +166,8 @@ final class EdgeCaseTests: XCTestCase {
             pressAll(engine, "90")
             engine.press(.tan)
         }
-        let tangentValue = try XCTUnwrap(tangent.tree).evaluate()
-        XCTAssertNil(tangent.errorKind)
-        XCTAssertGreaterThan(abs(tangentValue), 1e15)
-        XCTAssertEqual(tangent.display, try NumericText.format(tangentValue, base: .decimal))
+        XCTAssertEqual(tangent.errorKind, .domain)
+        XCTAssertNil(tangent.tree)
         try assertNear("90", .cos, 0, "0")
         try assertNear("30", .sin, 0.5, "0.5")
         try assertNear("45", .tan, 1, "1")
@@ -270,7 +267,8 @@ final class EdgeCaseTests: XCTestCase {
         XCTAssertNil(Fraction(num: Int64.max, den: 1).added(Fraction(num: 1, den: 1)))
         XCTAssertNil(try XCTUnwrap(Fraction.reduced(1, 1)).divided(Fraction(num: 0, den: 1)))
         XCTAssertEqual(try XCTUnwrap(Fraction.reduced(0, 1)).raised(to: 0), Fraction.reduced(1, 1))
-        XCTAssertNil(try XCTUnwrap(Fraction.reduced(2, 1)).raised(to: 17))
+        XCTAssertEqual(try XCTUnwrap(Fraction.reduced(2, 1)).raised(to: 17), Fraction.reduced(131072, 1))
+        XCTAssertNil(try XCTUnwrap(Fraction.reduced(2, 1)).raised(to: 63))
         XCTAssertNil(try XCTUnwrap(Fraction.reduced(2, 1)).raised(to: Int64.min))
         XCTAssertEqual(try XCTUnwrap(Fraction.reduced(2, 1)).raised(to: -1), Fraction.reduced(1, 2))
         XCTAssertEqual(Fraction.fromDecimalLiteral("0.5"), Fraction.reduced(1, 2))
@@ -658,8 +656,9 @@ final class EdgeCaseTests: XCTestCase {
         XCTAssertEqual(try NumericText.parse("0.(3)", base: .decimal), 1.0 / 3.0, accuracy: 1e-12)
         XCTAssertEqual(try NumericText.parse("-0.(3)", base: .decimal), -1.0 / 3.0, accuracy: 1e-12)
         XCTAssertFalse(try NumericText.format(1e20, base: .decimal).isEmpty)
-        XCTAssertTrue(NumericText.isWhole(4 + 5e-10))
+        XCTAssertFalse(NumericText.isWhole(4 + 5e-10))
         XCTAssertFalse(NumericText.isWhole(4 + 2e-9))
+        XCTAssertTrue(NumericText.isWhole(1.0.nextUp))
         let root = try ExpressionTreeBuilder.build([.numberLiteral("-1"), .operatorToken(.sqrt)], base: .decimal)
         XCTAssertEqual(root.displayLabel(base: .decimal), "√")
         XCTAssertEqual(root.childCount, 1)
@@ -677,7 +676,7 @@ final class EdgeCaseTests: XCTestCase {
             [Token.numberLiteral("2"), Token.numberLiteral("17"), Token.operatorToken(OperatorKind.pow)],
             base: .decimal
         )
-        XCTAssertNil(wide.exactFraction(base: .decimal))
+        XCTAssertEqual(wide.exactFraction(base: .decimal), Fraction.reduced(131072, 1))
         XCTAssertEqual(try wide.evaluate(), 131072)
         let divided = try ExpressionTreeBuilder.build(
             [.numberLiteral("1"), .numberLiteral("0"), .operatorToken(.div)],
@@ -862,7 +861,7 @@ final class EdgeCaseTests: XCTestCase {
     }
 
     func testReviewCrashesAndOverflow() throws {
-        XCTAssertEqual(show("2^63"), "9.22337203685e18")
+        XCTAssertEqual(show("2^63"), "9223372036854775808")
         XCTAssertEqual(try NumericText.format(pow(2, 62), base: .hexadecimal), "4000000000000000")
         assertKind(.overflow) { _ = try NumericText.format(pow(2, 63), base: .hexadecimal) }
         assertKind(.overflow) { _ = try NumericText.format(-pow(2, 64), base: .binary) }
@@ -901,7 +900,7 @@ final class EdgeCaseTests: XCTestCase {
         XCTAssertNil(big.errorKind)
         XCTAssertEqual(big.display, "7.25741561531e306")
         XCTAssertEqual(try NumericText.format(1e20, base: .decimal), "1e20")
-        XCTAssertEqual(try NumericText.format(-1.5e15, base: .decimal), "-1.5e15")
+        XCTAssertEqual(try NumericText.format(-1.5e15, base: .decimal), "-1500000000000000")
         XCTAssertEqual(try NumericText.format(999_999_999_999_999, base: .decimal), "999999999999999")
         XCTAssertEqual(try NumericText.format(Foundation.exp(-30), base: .decimal), "9.35762296884e-14")
         XCTAssertEqual(try NumericText.format(1e-9, base: .decimal), "0.000000001")
@@ -930,6 +929,167 @@ final class EdgeCaseTests: XCTestCase {
         XCTAssertEqual(small.display, "9.35762296884e-14")
         try assertNear("180", .sin, 0, "0")
         try assertNear("180", .tan, 0, "0")
+    }
+
+    func testCalculationCorrections() throws {
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "270")
+            engine.press(.tan)
+        }.errorKind, .domain)
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "450")
+            engine.press(.tan)
+        }.errorKind, .domain)
+        let halfPi = fresh()
+        halfPi.press(.angleMode)
+        halfPi.press(.pi)
+        halfPi.press(.div)
+        halfPi.press(.digit2)
+        halfPi.press(.tan)
+        halfPi.press(.equals)
+        XCTAssertEqual(halfPi.snapshot().errorKind, .domain)
+        XCTAssertNil(halfPi.snapshot().tree)
+        let reduced = evaluated { engine in
+            pressAll(engine, "310")
+            engine.press(.sin)
+        }
+        let wrapped = evaluated { engine in
+            pressAll(engine, "10000000030")
+            engine.press(.sin)
+        }
+        XCTAssertNil(wrapped.errorKind)
+        XCTAssertEqual(wrapped.display, reduced.display)
+        XCTAssertEqual(wrapped.display, "-0.766044443119")
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "270")
+            engine.press(.sin)
+        }.display, "-1")
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "270")
+            engine.press(.cos)
+        }.display, "0")
+        let tiny = evaluated { engine in
+            pressAll(engine, "0.00000000001")
+            engine.press(.sin)
+        }
+        XCTAssertNil(tiny.errorKind)
+        XCTAssertNotEqual(tiny.display, "0")
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "0.3")
+            engine.press(.mod)
+            pressAll(engine, "0.1")
+        }.display, "0")
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "1")
+            engine.press(.mod)
+            pressAll(engine, "0.2")
+        }.display, "0")
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "1.1")
+            engine.press(.mod)
+            pressAll(engine, "0.1")
+        }.display, "0")
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "0.9")
+            engine.press(.mod)
+            pressAll(engine, "0.3")
+        }.display, "0")
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "5.5")
+            engine.press(.mod)
+            pressAll(engine, "2")
+        }.display, "1.5")
+        XCTAssertEqual(try Operations.executeBinary(-7, 3, .mod), -1)
+        XCTAssertEqual(try Operations.executeBinary(0.3, 0.1, .mod), 0)
+        let threeTenths = try XCTUnwrap(Fraction.fromLiteral("0.3", radix: 10))
+        let tenth = try XCTUnwrap(Fraction.fromLiteral("0.1", radix: 10))
+        XCTAssertEqual(threeTenths.remainder(dividingBy: tenth), Fraction.reduced(0, 1))
+        let negativeSeven = try XCTUnwrap(Fraction.reduced(-7, 1))
+        let three = try XCTUnwrap(Fraction.reduced(3, 1))
+        XCTAssertEqual(negativeSeven.remainder(dividingBy: three), Fraction.reduced(-1, 1))
+        XCTAssertEqual(show("2^50"), "1125899906842624")
+        XCTAssertEqual(show("2^53"), "9007199254740992")
+        XCTAssertEqual(show("2^53+1"), "9007199254740993")
+        XCTAssertEqual(show("10^18"), "1000000000000000000")
+        let continued = fresh()
+        pressAll(continued, "2^50")
+        continued.press(.equals)
+        pressAll(continued, "+0")
+        continued.press(.equals)
+        XCTAssertEqual(continued.snapshot().display, "1125899906842624")
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "20")
+            engine.press(.fact)
+        }.display, "2432902008176640000")
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "10^200")
+            engine.press(.sq)
+        }.errorKind, .overflow)
+        XCTAssertNil(evaluated { engine in
+            pressAll(engine, "10^200")
+            engine.press(.sq)
+        }.tree)
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "10^155*10^155")
+        }.errorKind, .overflow)
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "1/0")
+        }.errorKind, .divisionByZero)
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "0/0")
+        }.errorKind, .undefined)
+        let cubeRoot = evaluated { engine in
+            engine.press(.leftParen)
+            engine.press(.digit8)
+            engine.press(.negate)
+            engine.press(.rightParen)
+            engine.press(.pow)
+            engine.press(.leftParen)
+            pressAll(engine, "1/3")
+            engine.press(.rightParen)
+        }
+        XCTAssertNil(cubeRoot.errorKind)
+        XCTAssertEqual(cubeRoot.display, "-2")
+        XCTAssertEqual(cubeRoot.tree?.exactFraction(base: .decimal), Fraction.reduced(-2, 1))
+        let twoThirds = evaluated { engine in
+            engine.press(.leftParen)
+            engine.press(.digit8)
+            engine.press(.negate)
+            engine.press(.rightParen)
+            engine.press(.pow)
+            engine.press(.leftParen)
+            pressAll(engine, "2/3")
+            engine.press(.rightParen)
+        }
+        XCTAssertEqual(twoThirds.display, "4")
+        XCTAssertEqual(show("8^(1/3)"), "2")
+        let imperfect = evaluated { engine in
+            engine.press(.leftParen)
+            pressAll(engine, "32")
+            engine.press(.negate)
+            engine.press(.rightParen)
+            engine.press(.pow)
+            engine.press(.leftParen)
+            pressAll(engine, "1/3")
+            engine.press(.rightParen)
+        }
+        XCTAssertNil(imperfect.errorKind)
+        XCTAssertLessThan(try XCTUnwrap(imperfect.tree).evaluate(), 0)
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "2.0000000004")
+            engine.press(.fact)
+        }.errorKind, .invalidFactorial)
+        XCTAssertEqual(evaluated { engine in
+            pressAll(engine, "1.0000000001")
+            engine.press(.and)
+            engine.press(.digit1)
+        }.errorKind, .bitwiseNonInteger)
+        XCTAssertEqual(try Operations.executeUnary(1.0.nextUp, .fact), 1)
+        assertKind(.domain) { _ = try Operations.executeUnary(90, .tan) }
+        assertKind(.domain) { _ = try Operations.executeUnary(270, .tan) }
+        assertKind(.domain) { _ = try Operations.executeUnary(Double.pi / 2, .tan, angleMode: .radians) }
+        XCTAssertEqual(try Operations.executeUnary(1e-11, .sin), Foundation.sin(1e-11 * Double.pi / 180), accuracy: 1e-18)
+        XCTAssertNotEqual(try Operations.executeUnary(1e-11, .sin), 0)
     }
 
     func testReviewNegateAfterEqualsKeepsTree() throws {

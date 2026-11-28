@@ -159,8 +159,8 @@ final class CalculatorEngine {
         do {
             let postfix = try InfixToPostfix.convert(infix)
             let tree = try ExpressionTreeBuilder.build(postfix, base: base)
-            let value = try tree.evaluate(angleMode: angleMode)
-            if !NumericText.fits(value, base: base) {
+            let value = try tree.evaluate(angleMode: angleMode, base: base)
+            if !value.isFinite || !NumericText.fits(value, base: base) {
                 throw CalculatorException(kind: .overflow)
             }
             let fraction = tree.exactFraction(base: base)

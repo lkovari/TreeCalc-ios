@@ -99,3 +99,16 @@ Fixes from `treecalc-review-hu.md`, items K1–K3, M1–M5, Kö4, and Kö5.
 - Help describes the tree button, copying, and scientific notation.
 - The App Store screenshots are flattened to RGB without alpha. `docs/store-presence.md` no longer suggests uploading the launch screen, and the description and review notes mention the tree button.
 - New tests: `testReviewCrashesAndOverflow`, `testReviewScientificDisplayAndLongLiterals`, `testReviewNegateAfterEqualsKeepsTree`, `testReviewLocalizationIsDeclared`, and the UI test `testHungarianLanguageAndTreeButton`.
+
+### 2026-11-28
+
+Results that were wrong or easy to misread.
+
+- Tangent at 90 degrees, at 270 degrees, and at π/2 is a domain error. Large degree arguments reduce by full turns, so sine of 10000000030° matches sine of 310°. Sine, cosine, and tangent within 1e−15 of zero are 0.
+- A decimal remainder uses the exact fraction, so `0.3 mod 0.1`, `1 mod 0.2`, and `0.9 mod 0.3` are 0. Negative modulo still truncates toward zero, so `−7 mod 3` stays `−1`.
+- Integer powers stay exact while the result fits in a 64-bit integer. `2^50`, `2^53+1`, `10^18`, and `20!` print in full. A whole decimal value inside that range prints in full above 1e15 as well. `10^20` stays in scientific notation.
+- A non-finite result, such as `10^200` squared or `10^155 × 10^155`, is overflow. Division by zero and `0/0` are unchanged.
+- A real power with an odd root is defined for a negative base. `(−8)^(1/3)` is `−2` and `(−8)^(2/3)` is `4`. An even root of a negative stays a domain error.
+- Factorial and bitwise operations no longer treat a nearby non-integer as a whole number. `2.0000000004!` is an invalid factorial.
+- Help states the 64-bit limit and that tangent is undefined at 90 degrees.
+- Covered by `testCalculationCorrections`, and by the updated power, display, and overflow tests.

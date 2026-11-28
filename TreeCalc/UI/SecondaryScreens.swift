@@ -81,16 +81,16 @@ struct HelpScreen: View {
                 id: "equals",
                 title: L10n.text("Equals and the tree", "Egyenlő és a fa"),
                 body: L10n.text(
-                    "Press = to evaluate. Addition, subtraction, multiplication, division, and integer powers stay exact, so 1 ÷ 3 + 1 is 1.(3). Swipe to the expression tree to inspect postfix notation. Tap a postfix token to jump to that step, and expand or collapse nodes. Press Tst to fill in a nested sample, then press =.",
-                    "Az = gomb kiértékeli a kifejezést. Az összeadás, kivonás, szorzás, osztás és az egész kitevős hatvány pontos marad, ezért 1 ÷ 3 + 1 eredménye 1.(3). Húzd el a képernyőt a kifejezésfához a postfix alakhoz. Koppints egy tokenre, hogy a megfelelő lépésre ugorj, és nyisd vagy csukd a csomópontokat. A Tst begépeli a mintakifejezést, utána nyomd meg az = gombot."
+                    "Press = to evaluate. Addition, subtraction, multiplication, division, and integer powers stay exact while the result fits in a 64-bit integer, so 1 ÷ 3 + 1 is 1.(3). Swipe to the expression tree to inspect postfix notation. Tap a postfix token to jump to that step, and expand or collapse nodes. Press Tst to fill in a nested sample, then press =.",
+                    "Az = gomb kiértékeli a kifejezést. Az összeadás, kivonás, szorzás, osztás és az egész kitevős hatvány addig pontos, amíg az eredmény belefér egy 64 bites egészbe, ezért 1 ÷ 3 + 1 eredménye 1.(3). Húzd el a képernyőt a kifejezésfához a postfix alakhoz. Koppints egy tokenre, hogy a megfelelő lépésre ugorj, és nyisd vagy csukd a csomópontokat. A Tst begépeli a mintakifejezést, utána nyomd meg az = gombot."
                 )
             ),
             HelpTopic(
                 id: "angle",
                 title: L10n.text("Angle units", "Szögegység"),
                 body: L10n.text(
-                    "Sine, cosine, and tangent use degrees by default, so sin(90) is 1. Press Deg/Rad to switch to radians when you need sin(π/2). The current unit is shown next to the numerical system.",
-                    "A szinusz, koszinusz és tangens alapból fokban számol, ezért a sin(90) értéke 1. A Fok/Rad gombbal válthatsz radiánra, ha sin(π/2) kell. Az aktuális egység a számrendszer mellett látszik."
+                    "Sine, cosine, and tangent use degrees by default, so sin(90) is 1. Tangent is undefined at 90 degrees. Press Deg/Rad to switch to radians when you need sin(π/2). The current unit is shown next to the numerical system.",
+                    "A szinusz, koszinusz és tangens alapból fokban számol, ezért a sin(90) értéke 1. A tangens 90 foknál nincs értelmezve. A Fok/Rad gombbal válthatsz radiánra, ha sin(π/2) kell. Az aktuális egység a számrendszer mellett látszik."
                 )
             ),
             HelpTopic(

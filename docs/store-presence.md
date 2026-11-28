@@ -80,7 +80,7 @@ TreeCalc is a calculator that shows the expression tree behind the result.
 
 Type an expression, press equals, and open the tree. The same calculation appears in postfix (Reverse Polish) notation. Play walks the tokens and highlights the matching branch. Tap a token to jump to that step. The tree button opens it, and a swipe also switches between the calculator and the tree. Touch and hold the result to copy it.
 
-Addition, subtraction, multiplication, division, and integer powers stay exact fractions. 1 ÷ 3 is 0.(3). 1 ÷ 6 is 0.1(6). 1 ÷ 7 is 0.(142857). 1 ÷ 8 is 0.125. Roots, trigonometry, and logarithms stay rounded, because they are not repeating rationals.
+Addition, subtraction, multiplication, division, and integer powers stay exact while the result fits in a 64-bit integer. 1 ÷ 3 is 0.(3). 1 ÷ 6 is 0.1(6). 1 ÷ 7 is 0.(142857). 1 ÷ 8 is 0.125. A perfect cube root stays exact, including (−8)^(1/3) = −2. Tangent at 90 degrees is undefined. Other roots, trigonometry, and logarithms stay rounded, because they are not repeating rationals.
 
 Bases 2, 8, 10, and 16 rewrite the number you are typing, the current result, and every number already in the expression. A radix point works in every base. Decimal 0.5 is hexadecimal 0.8 and binary 0.1.
 
@@ -115,6 +115,20 @@ First release of TreeCalc for iPhone.
 ```
 
 Az első verziónál a What’s New mező gyakran rejtve marad. Ha a felület kéri, ezt a szöveget másold be.
+
+### What’s New, számítási javítások
+
+```text
+Fixes for results that were wrong or easy to misread.
+
+- Tangent at 90 degrees is undefined, and large angles reduce correctly
+- Decimal remainder is exact, so 0.3 mod 0.1 is 0
+- Integer powers and large whole results stay exact up to 64 bits
+- Cube roots of negative numbers work, such as (−8)^(1/3) = −2
+- Results too large to show are reported as overflow
+```
+
+A következő kiadás What’s New mezője. Az 1.0.0 első kiadás szövege fölötte marad.
 
 ### Copyright
 
@@ -161,7 +175,7 @@ A TreeCalc olyan számológép, amely megmutatja az eredmény mögötti kifejez�
 
 Írd be a kifejezést, nyomj egyenlőt, és nyisd meg a fát. Ugyanez a számítás postfix (fordított lengyel) jelölésben is ott van. A lejátszás végigmegy a tokeneken, és kiemeli a hozzájuk tartozó ágat. Egy tokenre koppintva oda ugorhatsz. A fa gomb megnyitja, és húzással is váltasz a számológép és a fa között. Az eredményt hosszan nyomva kimásolhatod.
 
-Az összeadás, a kivonás, a szorzás, az osztás és az egész kitevő pontos tört marad. Az 1 ÷ 3 értéke 0.(3). Az 1 ÷ 6 értéke 0.1(6). Az 1 ÷ 7 értéke 0.(142857). Az 1 ÷ 8 értéke 0.125. A gyök, a szögfüggvény és a logaritmus kerekített marad, mert nem szakaszos racionális.
+Az összeadás, a kivonás, a szorzás, az osztás és az egész kitevő addig pontos, amíg az eredmény belefér egy 64 bites egészbe. Az 1 ÷ 3 értéke 0.(3). Az 1 ÷ 6 értéke 0.1(6). Az 1 ÷ 7 értéke 0.(142857). Az 1 ÷ 8 értéke 0.125. A tökéletes köbgyök pontos marad, a (−8)^(1/3) eredménye −2. A tangens 90 foknál nincs értelmezve. A többi gyök, a szögfüggvény és a logaritmus kerekített marad, mert nem szakaszos racionális.
 
 A 2-es, 8-as, 10-es és 16-os számrendszer azonnal átírja a beírt számot, a kész eredményt és a kifejezésben már bent lévő számokat. A törtjel minden számrendszerben működik. A tízes 0.5 tizenhatosban 0.8, kettesben 0.1.
 
@@ -194,6 +208,20 @@ A TreeCalc első kiadása iPhone-ra.
 - Automatikus, világos és sötét téma
 - Nincs fiók, nincs hirdetés, és nincs követés
 ```
+
+### What’s New, számítási javítások
+
+```text
+Javítások a korábban hibás vagy félreolvasható eredményekhez.
+
+- A tangens 90 foknál nincs értelmezve, a nagy szögek pedig helyesen redukálódnak
+- A tizedes maradék pontos, ezért a 0,3 mod 0,1 eredménye 0
+- Az egész kitevő és a nagy egész eredmény 64 bitig pontos marad
+- A negatív számok köbgyöke működik, például a (−8)^(1/3) eredménye −2
+- A megjeleníthetetlenül nagy eredmény túlcsordulásként jelenik meg
+```
+
+A következő kiadás magyar What’s New mezője.
 
 ### Copyright, Support URL, Privacy Policy URL
 

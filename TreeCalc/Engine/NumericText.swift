@@ -28,12 +28,12 @@ enum NumericText {
             throw CalculatorException(kind: .domain)
         }
         if base == .decimal {
+            if let integer = exactIntegerText(value) {
+                return integer
+            }
             let magnitude = abs(value)
             if magnitude >= scientificUpper || (magnitude > 0 && magnitude < scientificLower) {
                 return scientific(value)
-            }
-            if isWhole(value), let whole = Int64(exactly: value.rounded()) {
-                return String(whole)
             }
             return plainScale12(value)
         }
@@ -137,7 +137,27 @@ enum NumericText {
     }
 
     static func isWhole(_ value: Double) -> Bool {
-        abs(value - value.rounded()) < 1e-9
+        if !value.isFinite { return false }
+        let nearest = value.rounded()
+        if value == nearest { return true }
+        let scale = max(abs(value).ulp, Double.leastNonzeroMagnitude)
+        return abs(value - nearest) <= scale * 4
+    }
+
+    private static func exactIntegerText(_ value: Double) -> String? {
+        if !isWhole(value) { return nil }
+        if value >= 0 && value < 0x1p64 {
+            let whole = UInt64(value.rounded())
+            if Double(whole) == value {
+                return String(whole)
+            }
+        }
+        if value < 0 && value >= -0x1p63 {
+            if let whole = Int64(exactly: value.rounded()), Double(whole) == value {
+                return String(whole)
+            }
+        }
+        return nil
     }
 
     private static func plainScale12(_ value: Double) -> String {
