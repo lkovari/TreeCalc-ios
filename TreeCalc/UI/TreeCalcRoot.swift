@@ -68,8 +68,7 @@ struct TreeCalcRoot: View {
                 ToolbarItem(placement: .principal) {
                     TreeCalcMark(
                         caption: station == .calculator ? "" : station.title,
-                        captionColor: screenInk(scheme),
-                        captionUnderlined: station == .yard
+                        captionColor: screenInk(scheme)
                     )
                 }
                 if station == .calculator {

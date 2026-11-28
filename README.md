@@ -178,7 +178,11 @@ The 2012 Objective-C calculator is only a visual reference.
 
 The app asks for no permissions. `ITSAppUsesNonExemptEncryption` is false. `PrivacyInfo.xcprivacy` reports no tracking. `UserDefaults` is declared with reason `CA92.1` because the theme is stored there. There is no account, advertising, camera, location, or background mode. The iOS privacy policy is `https://lkovari.github.io/KLHome/assets/bigfiles/treecalc-ios-privacy-policy.html` (source: `docs/treecalc-ios-privacy-policy.html`). About also links the original desktop repository and the original iOS calculator page.
 
-Screenshots should be taken from this build on iPhone. The PNGs in `docs/images/screenshots` are RGB without alpha. The launch screen picture is not uploaded, because App Review guideline 2.3.3 asks for the app in use. The expression tree, the number bases, and postfix playback are the parts that are specific to TreeCalc.
+Screenshots should be taken from this build on iPhone. The PNGs in `docs/images/screenshots` are RGB without alpha. The 6.9-inch masters are 1320×2868. The copies in `docs/images/screenshots/iphone-medium` are 1206×2622, the size App Store Connect accepts for iPhone with Dynamic Island (medium display). The set is the calculator, Infix to Postfix, the expression tree, and Help. About stays framed. The launch screen picture is not uploaded, because App Review guideline 2.3.3 asks for the app in use. The conversion screen, the expression tree, the number bases, and postfix playback are the parts that are specific to TreeCalc.
+
+The station caption under the TreeCalc title is plain text on every screen. Infix to Postfix uses the same ink as Expression tree and Help.
+
+`whatsnew.txt` holds the English and Hungarian What’s New text for today’s update. Each language is under the 4000-character App Store limit.
 
 ## License
 

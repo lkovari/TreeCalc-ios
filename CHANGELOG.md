@@ -123,3 +123,9 @@ The evaluated expression can be watched twice: once as it becomes postfix, and o
 - Help adds Conversion and Shunting-yard. The shunting-yard card explains Dijkstra's algorithm, why the written formula and the tree need different orders, and the same precedence table the keypad already uses. Switching screens, Equals and the tree, Expression tree playback, and Infix to Postfix describe the three stations and the stack.
 - Changing the numerical system rewrites the numbers in the expression and in the postfix. `10 + 10` becomes `A + A` in hexadecimal, and the conversion moves stay the same.
 - Covered by `YardStepsTests`, by the plate check in `testMixedPrecedencePushesThenCombinesRightFirst`, and by `testConversionPlaybackAndStack`.
+
+### 2026-11-28 13:49
+
+- The station caption is plain text. Infix to Postfix no longer draws its title in magenta with an underline. It uses the same ink as Expression tree and Help.
+- The App Store frames are retaken from the current build. `docs/images/screenshots` holds the calculator, Infix to Postfix, the expression tree, and Help at 1320×2868. `docs/images/screenshots/iphone-medium` holds the same four screens at 1206×2622. The PNGs are RGB without alpha. About and the launch screen are unchanged.
+- `whatsnew.txt` holds the English and Hungarian What’s New text for today’s update. Each language stays under the 4000-character App Store limit.

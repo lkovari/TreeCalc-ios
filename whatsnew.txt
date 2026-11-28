@@ -1,0 +1,27 @@
+English (U.S.)
+
+Watch a calculation become postfix, then see the tree use it.
+
+- Infix to Postfix sits between the calculator and the expression tree
+- Play walks the shunting-yard. Step by step moves one operator at a time
+- The tree shows the values still waiting, and marks the top of the stack
+- Help explains the conversion and Dijkstra's shunting-yard
+- Tangent at 90 degrees is undefined, and large angles reduce correctly
+- Decimal remainder is exact, so 0.3 mod 0.1 is 0
+- Integer powers and large whole results stay exact up to 64 bits
+- Cube roots of negative numbers work, such as (−8)^(1/3) = −2
+- Results too large to show are reported as overflow
+
+Hungarian
+
+Nézd meg, ahogy a számítás postfix alakot ölt, majd ahogy a fa felhasználja.
+
+- Az Infixből postfix a számológép és a kifejezésfa között van
+- A lejátszás végigmegy a rendezőpályaudvaron. A lépésenként egy műveletet mutat
+- A fa mutatja a még várakozó értékeket, és megjelöli a verem tetejét
+- A súgó elmagyarázza az átalakítást és Dijkstra rendezőpályaudvarát
+- A tangens 90 foknál nincs értelmezve, a nagy szögek pedig helyesen redukálódnak
+- A tizedes maradék pontos, ezért a 0,3 mod 0,1 eredménye 0
+- Az egész kitevő és a nagy egész eredmény 64 bitig pontos marad
+- A negatív számok köbgyöke működik, például a (−8)^(1/3) eredménye −2
+- A megjeleníthetetlenül nagy eredmény túlcsordulásként jelenik meg
